@@ -1,0 +1,26 @@
+# Smithery configuration file: https://smithery.ai/docs/config#smitheryyaml
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      geminiApiKey:
+        type: string
+        description: Optional Google AI Studio API key for hybrid Stage-1/Stage-2 moderation. Omit for zero-key deterministic offline mode.
+      llmBaseUrl:
+        type: string
+        description: Optional OpenAI-compatible model gateway base URL.
+      llmApiKey:
+        type: string
+        description: Optional Bearer key for the OpenAI-compatible model gateway.
+  commandFunction: |-
+    (config) => ({
+      command: 'node',
+      args: ['src/mcp_stdio.js'],
+      env: {
+        ...(config && config.geminiApiKey ? { GEMINI_API_KEY: config.geminiApiKey } : {}),
+        ...(config && config.llmBaseUrl ? { LLM_BASE_URL: config.llmBaseUrl } : {}),
+        ...(config && config.llmApiKey ? { LLM_API_KEY: config.llmApiKey } : {})
+      }
+    })
+  exampleConfig: {}

@@ -1,0 +1,32 @@
+{
+  "name": "jev-moderation-gate-mcp",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Perspective API shutdown (2026-12-31) migration drop-in & multimodal video/text safety gate Apify Actor and MCP server using deterministic pre-filtering and hybrid confidence-gated evaluation.",
+  "main": "src/main.js",
+  "bin": {
+    "jev-moderation-gate-mcp": "./src/mcp_stdio.js"
+  },
+  "scripts": {
+    "start": "node src/main.js",
+    "mcp": "node src/mcp_stdio.js",
+    "test": "node --test tests/parser.test.js"
+  },
+  "dependencies": {
+    "apify": "^3.2.6"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "apify",
+    "mcp",
+    "perspective-api-migration",
+    "content-moderation",
+    "video-safety",
+    "toxicity",
+    "spam-detection",
+    "trust-and-safety"
+  ],
+  "license": "MIT"
+}

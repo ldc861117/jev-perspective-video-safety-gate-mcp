@@ -1,0 +1,12 @@
+{
+  "perspective-text-gate": {
+    "eventTitle": "Perspective-Compatible Text Safety Gate",
+    "eventDescription": "Charged once per successfully evaluated text item ($0.002 per text item = $2.00 per 1,000 items), returning Perspective API compatible attributeScores, verdict, reason codes, and Stage-2 escalation metadata.",
+    "eventPriceUsd": 0.002
+  },
+  "multimodal-video-gate": {
+    "eventTitle": "Multimodal Video Safety Gate",
+    "eventDescription": "Charged once per successfully evaluated video item <= 300 seconds ($0.015 per video = $15.00 per 1,000 videos). Videos over 300 seconds are rejected by the duration breaker without charge.",
+    "eventPriceUsd": 0.015
+  }
+}

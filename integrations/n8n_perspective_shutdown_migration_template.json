@@ -1,0 +1,136 @@
+{
+  "name": "Perspective API Shutdown Migration -> Apify Safety Gate MCP",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "moderation-webhook",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "node-webhook-ingest",
+      "name": "Incoming Comment or Video Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const payload = $input.first().json.body ?? $input.first().json;\nconst rawItems = Array.isArray(payload.items) ? payload.items : [payload];\nconst requestedAttributes = payload.requestedAttributes ? Object.keys(payload.requestedAttributes) : undefined;\nreturn [{ json: { mode: 'auto', perspectiveCompat: true, confidenceThreshold: 0.85, ...(requestedAttributes ? { requestedAttributes } : {}), items: rawItems.map((it, idx) => ({ id: it.id ?? `evt-${idx + 1}`, type: it.videoUrl ? 'video' : 'text', text: it.text ?? it.comment?.text ?? '', videoUrl: it.videoUrl ?? null, transcript: it.transcript ?? '', durationSeconds: it.durationSeconds ?? null, languages: it.languages ?? ['en'] })) } }];"
+      },
+      "id": "node-map-perspective-payload",
+      "name": "Normalize Perspective Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/TUBVxrYgaqw6C8bE2/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + ($env.APIFY_TOKEN || 'YOUR_APIFY_TOKEN') }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "node-apify-paid-actor",
+      "name": "Run Apify Safety Gate Actor (HTTP Request)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const scores = $json.attributeScores || {};\nconst toxicity = scores.TOXICITY?.summaryScore?.value ?? 0;\nconst severeToxicity = scores.SEVERE_TOXICITY?.summaryScore?.value ?? 0;\nconst spam = scores.SPAM?.summaryScore?.value ?? 0;\nconst verdict = $json.verdict || $json._meta?.verdict || (toxicity >= 0.85 || severeToxicity >= 0.8 ? 'BLOCK' : 'ALLOW');\nconst triggerStage2 = Boolean($json.triggerStage2 ?? $json._meta?.triggerStage2 ?? false);\nreturn { json: { ...$json, attributeScores: scores, toxicityScore: toxicity, severeToxicityScore: severeToxicity, spamScore: spam, verdict, triggerStage2 } };"
+      },
+      "id": "node-extract-attribute-scores",
+      "name": "Map Perspective attributeScores",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [980, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.verdict }}",
+                    "operation": "equals",
+                    "value2": "BLOCK"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "block"
+            },
+            {
+              "conditions": {
+                "boolean": [
+                  {
+                    "value1": "={{ Boolean($json.triggerStage2) }}",
+                    "operation": "equal",
+                    "value2": true
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "review"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "node-route-verdict",
+      "name": "Route Verdict (Block / Review / Allow)",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [1240, 300]
+    }
+  ],
+  "connections": {
+    "Incoming Comment or Video Webhook": {
+      "main": [[{ "node": "Normalize Perspective Payload", "type": "main", "index": 0 }]]
+    },
+    "Normalize Perspective Payload": {
+      "main": [[{ "node": "Run Apify Safety Gate Actor (HTTP Request)", "type": "main", "index": 0 }]]
+    },
+    "Run Apify Safety Gate Actor (HTTP Request)": {
+      "main": [[{ "node": "Map Perspective attributeScores", "type": "main", "index": 0 }]]
+    },
+    "Map Perspective attributeScores": {
+      "main": [[{ "node": "Route Verdict (Block / Review / Allow)", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupRequired": false,
+    "migrationTarget": "google-perspective-api-sunset-2026-12-31",
+    "apifyActorId": "TUBVxrYgaqw6C8bE2",
+    "apifyActorName": "jev-perspective-video-safety-gate-mcp",
+    "pricingEvents": {
+      "perspective-text-gate": 0.002,
+      "multimodal-video-gate": 0.015
+    }
+  }
+}

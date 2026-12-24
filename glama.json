@@ -1,0 +1,21 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/server.json",
+  "name": "jev-perspective-video-safety-gate-mcp",
+  "description": "Drop-in replacement for Google Perspective API (sunset 2026-12-31) plus multimodal video safety pre-screening via deterministic rules and hybrid confidence-gated evaluation.",
+  "author": "JEV Safety Gate Contributors",
+  "license": "MIT",
+  "language": "JavaScript",
+  "runtime": "node",
+  "command": "node",
+  "args": ["src/mcp_stdio.js"],
+  "tools": [
+    {
+      "name": "moderate_text_perspective_compat",
+      "description": "Moderate text and return a Perspective API compatible attributeScores response with hybrid confidence gating and deterministic offline fallback."
+    },
+    {
+      "name": "gate_video_safety_batch",
+      "description": "Screen a batch of short video items (<= 300s each) for safety risks with automatic duration breaker and Stage-2 escalation flags."
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "title": "Perspective Migration & Video Safety Gate Input",
+  "description": "Screen text comments (Perspective API compatible output) and short videos (<= 300s) using deterministic pre-filters and optional Gemini Stage-1/Stage-2 hybrid evaluation.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Execution Mode",
+      "type": "string",
+      "description": "Choose auto (process both texts and videos), text_perspective, or video_safety.",
+      "enum": ["auto", "text_perspective", "video_safety"],
+      "enumTitles": [
+        "Auto (Text & Video Items)",
+        "Text Moderation (Perspective Compat)",
+        "Video Safety Gate (<= 300s)"
+      ],
+      "default": "auto",
+      "prefill": "auto",
+      "editor": "select"
+    },
+    "items": {
+      "title": "Moderation Items (Text or Video)",
+      "type": "array",
+      "description": "Array of objects: { id, type: 'text'|'video', text?, videoUrl?, transcript?, durationSeconds?, languages? }.",
+      "editor": "json",
+      "default": [
+        {
+          "id": "sample-text-1",
+          "type": "text",
+          "text": "Thanks for sharing the updated release checklist!"
+        }
+      ],
+      "prefill": [
+        {
+          "id": "sample-text-1",
+          "type": "text",
+          "text": "Thanks for sharing the updated release checklist!"
+        }
+      ]
+    },
+    "texts": {
+      "title": "Quick Text Comments (Optional)",
+      "type": "array",
+      "description": "Shortcut list of plain-text comments for Perspective API drop-in moderation.",
+      "editor": "stringList",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "requestedAttributes": {
+      "title": "Requested Safety Attributes",
+      "type": "array",
+      "description": "Perspective-compatible taxonomy attributes to evaluate.",
+      "editor": "stringList",
+      "items": { "type": "string" },
+      "default": [
+        "TOXICITY",
+        "SEVERE_TOXICITY",
+        "IDENTITY_ATTACK",
+        "INSULT",
+        "PROFANITY",
+        "THREAT",
+        "SEXUALLY_EXPLICIT",
+        "SELF_HARM",
+        "SPAM"
+      ]
+    },
+    "perspectiveCompat": {
+      "title": "Include Perspective API attributeScores",
+      "type": "boolean",
+      "description": "Emit drop-in Perspective API attributeScores objects on every result row.",
+      "default": true
+    },
+    "confidenceThreshold": {
+      "title": "Stage-2 Escalation Confidence Threshold",
+      "type": "number",
+      "description": "When any score confidence falls below this threshold, triggerStage2 is set to true for secondary review.",
+      "default": 0.85,
+      "minimum": 0.5,
+      "maximum": 0.99
+    },
+    "includeStage2": {
+      "title": "Run Stage-2 Explanation (When Triggered)",
+      "type": "boolean",
+      "description": "If GEMINI_API_KEY is configured and dryRun is false, invoke gemini-3.5-flash-lite for borderline items.",
+      "default": false
+    },
+    "dryRun": {
+      "title": "Deterministic Offline Dry Run",
+      "type": "boolean",
+      "description": "Run local rule-based pre-filtering only without calling external Gemini endpoints.",
+      "default": false
+    },
+    "maxItems": {
+      "title": "Maximum Items To Evaluate",
+      "type": "integer",
+      "description": "Upper limit on items per run. Non-paying Apify runs are capped at 5 items.",
+      "default": 25,
+      "prefill": 5,
+      "minimum": 1,
+      "maximum": 500
+    }
+  },
+  "required": []
+}

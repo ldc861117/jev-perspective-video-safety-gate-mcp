@@ -1,0 +1,71 @@
+{
+  "actorSpecification": 1,
+  "name": "jev-perspective-video-safety-gate-mcp",
+  "title": "Perspective API Migration & Multimodal Video Safety Gate MCP",
+  "description": "Drop-in replacement for Google Perspective API (permanently shutting down December 31, 2026) with multimodal video/text safety gating, deterministic pre-filtering, 300s video duration breaker, and Pay-Per-Event billing.",
+  "seoTitle": "Perspective API Replacement & Video Moderation API / MCP",
+  "seoDescription": "Drop-in Google Perspective API replacement (Dec 2026 sunset) for toxicity scoring and multimodal video/text safety moderation via Pay-Per-Event API & MCP.",
+  "categories": [
+    "MCP_SERVERS",
+    "AI",
+    "DEVELOPER_TOOLS"
+  ],
+  "version": "1.0",
+  "buildTag": "latest",
+  "minMemoryMbytes": 128,
+  "maxMemoryMbytes": 256,
+  "input": "./input_schema.json",
+  "output": {
+    "actorOutputSchemaVersion": 1,
+    "title": "Safety Gate Moderation Results",
+    "description": "Normalized text and video safety gate decisions with Perspective-compatible attributeScores.",
+    "properties": {
+      "results": {
+        "type": "string",
+        "title": "Moderation Gate Decisions",
+        "description": "Default dataset containing verdicts, confidence scores, Stage-2 triggers, and attributeScores.",
+        "template": "{{links.apiDefaultDatasetUrl}}/items"
+      }
+    }
+  },
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "views": {
+        "overview": {
+          "title": "Safety Gate Verdicts",
+          "transformation": {
+            "fields": [
+              "id",
+              "itemType",
+              "verdict",
+              "triggerStage2",
+              "confidence",
+              "action_succeed",
+              "billingEvent",
+              "mode",
+              "llmVerified",
+              "reasonCodes"
+            ]
+          },
+          "display": {
+            "component": "table",
+            "properties": {
+              "id": { "label": "Item ID", "format": "text" },
+              "itemType": { "label": "Type", "format": "text" },
+              "verdict": { "label": "Verdict", "format": "text" },
+              "triggerStage2": { "label": "Stage 2 Escalate", "format": "boolean" },
+              "confidence": { "label": "Confidence", "format": "number" },
+              "action_succeed": { "label": "Succeeded", "format": "boolean" },
+              "billingEvent": { "label": "Billing Event", "format": "text" },
+              "mode": { "label": "Evaluation Mode", "format": "text" },
+              "llmVerified": { "label": "LLM Verified", "format": "boolean" },
+              "reasonCodes": { "label": "Reason Codes", "format": "array" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
