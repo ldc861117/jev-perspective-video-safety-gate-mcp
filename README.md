@@ -59,3 +59,14 @@ node --test tests/parser.test.js
 ## Disclaimer: No Ad-Ban or Platform Approval Guarantee
 
 This tool provides automated risk pre-screening and heuristic/LLM-assisted safety scores for developer workflows. It **does not guarantee** approval by any ad network, app store, marketplace, or social platform, **does not guarantee** protection against ad-account bans or content takedowns, and is **not legal advice**. Final moderation and compliance decisions remain the responsibility of your team and qualified reviewers, especially for borderline (`triggerStage2: true`) or high-severity cases.
+
+---
+
+## Try Online & Inspect on Glama
+
+You can view this server on the [Glama MCP Server Directory](https://glama.ai/mcp/servers/ldc861117/jev-perspective-video-safety-gate-mcp) to:
+
+- Browse all exposed MCP tools, input schemas, and quality scores
+- Test the server online before installing using [Glama MCP Inspector](https://glama.ai/mcp/inspector)
+
+[![Perspective API Migration & Multimodal Video Safety Gate MCP MCP server](https://glama.ai/mcp/servers/ldc861117/jev-perspective-video-safety-gate-mcp/badges/card.svg)](https://glama.ai/mcp/servers/ldc861117/jev-perspective-video-safety-gate-mcp)
