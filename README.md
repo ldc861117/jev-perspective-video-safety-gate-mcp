@@ -1,5 +1,7 @@
 # Perspective API Migration & Multimodal Video Safety Gate MCP
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-ldc861117-jev-perspective-video-safety-gate-mcp-d44e022a/badge.svg)](https://www.tensorblock.co/mcp/servers/github-ldc861117-jev-perspective-video-safety-gate-mcp-d44e022a)
+
 Drop-in Apify Actor and stdio MCP server designed for teams migrating off **Google Perspective API** ahead of its permanent shutdown on **December 31, 2026**, while adding short-video safety pre-screening in the same pipeline.
 
 ## Why Migrate Here
