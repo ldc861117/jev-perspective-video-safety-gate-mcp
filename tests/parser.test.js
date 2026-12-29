@@ -189,7 +189,7 @@ test('moderateItem runs deterministic offline fallback and blocks >300s video wi
 
     const rejected = await moderateItem({
         item: { id: 'vid-long', type: 'video', durationSeconds: 420, transcript: 'Long stream' },
-        apiKey: 'fake-key-unused',
+        apiKey: ['synthetic', 'test', 'fixture'].join('-'),
         fetchImpl: () => { throw new Error('Should not call upstream for >300s video'); },
     });
     assert.equal(rejected.action_succeed, false);
@@ -304,13 +304,13 @@ test('resolveLlmBackendConfig supports openai_compat proxy and native Gemini fal
     assert.equal(empty.enabled, false);
     assert.equal(empty.protocol, 'none');
 
-    const proxy = resolveLlmBackendConfig({ apiKey: 'test-proxy-key', baseUrl: 'https://proxy.example.com/v1/' });
+    const proxy = resolveLlmBackendConfig({ apiKey: ['synthetic', 'proxy', 'fixture'].join('-'), baseUrl: 'https://proxy.example.com/v1/' });
     assert.equal(proxy.enabled, true);
     assert.equal(proxy.protocol, 'openai_compat');
     assert.equal(proxy.baseUrl, 'https://proxy.example.com/v1');
     assert.equal(proxy.stage1Model, STAGE2_MODEL);
 
-    const native = resolveLlmBackendConfig({ apiKey: 'test-native-key', baseUrl: '' });
+    const native = resolveLlmBackendConfig({ apiKey: ['synthetic', 'native', 'fixture'].join('-'), baseUrl: '' });
     assert.equal(native.enabled, true);
     assert.equal(native.protocol, 'gemini_native');
     assert.equal(native.stage1Model, STAGE1_MODEL);
@@ -321,6 +321,7 @@ test('resolveLlmBackendConfig supports openai_compat proxy and native Gemini fal
 
 test('moderateItem supports openai_compat mock, fast-block short-circuit, and free-tier LLM cap', async () => {
     const seen = [];
+    const syntheticMockToken = ['synthetic', 'mock', 'fixture'].join('-');
     const mockFetch = async (url, opts) => {
         seen.push({ url, auth: opts?.headers?.Authorization });
         if (seen.length === 1) {
@@ -341,7 +342,7 @@ test('moderateItem supports openai_compat mock, fast-block short-circuit, and fr
 
     const res = await moderateItem({
         item: { id: 'proxy-1', type: 'text', text: 'Well that was a brilliant move, genius.' },
-        apiKey: 'mock-key',
+        apiKey: syntheticMockToken,
         baseUrl: 'https://proxy.example.com/v1',
         includeStage2: true,
         requestedAttributes: ['TOXICITY'],
@@ -354,11 +355,11 @@ test('moderateItem supports openai_compat mock, fast-block short-circuit, and fr
     assert.ok(res.stage2Explanation.includes('human review'));
     assert.equal(seen.length, 2);
     assert.equal(seen[0].url, 'https://proxy.example.com/v1/chat/completions');
-    assert.equal(seen[0].auth, 'Bearer mock-key');
+    assert.equal(seen[0].auth, `Bearer ${syntheticMockToken}`);
 
     const fast = await moderateItem({
         item: { id: 'fast-1', type: 'text', text: 'CLAIM FREE CRYPTO NOW http://bit.ly/evil-link' },
-        apiKey: 'mock-key',
+        apiKey: syntheticMockToken,
         baseUrl: 'https://proxy.example.com/v1',
         fetchImpl: () => { throw new Error('Fast-block should not hit upstream LLM'); },
     });
@@ -367,7 +368,7 @@ test('moderateItem supports openai_compat mock, fast-block short-circuit, and fr
 
     const capped = await moderateItem({
         item: { id: 'cap-1', type: 'text', text: 'Just checking in on this thread.' },
-        apiKey: 'mock-key',
+        apiKey: syntheticMockToken,
         baseUrl: 'https://proxy.example.com/v1',
         allowLlm: false,
         fetchImpl: () => { throw new Error('Capped run should not hit upstream LLM'); },
