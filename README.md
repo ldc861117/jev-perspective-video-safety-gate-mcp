@@ -50,6 +50,16 @@ Exposed tools:
 - `moderate_text_perspective_compat`: Moderates a text string or batch with Perspective-compatible `attributeScores`.
 - `gate_video_safety_batch`: Screens video batches (`<= 300s` per item) with automatic duration breaker and Stage-2 escalation flags.
 
+## Pre-Dec 31 Shadow Calibration & 3-State Guardrails (<60h)
+
+Before **December 31, 2026** (when `commentanalyzer.googleapis.com` permanently shuts down), teams migrating evaluation pipelines (HELM, OpenObserve, LangChain4j) or community moderation queues should:
+
+1. **Dual-score in shadow mode** while Perspective is still live and tag every stored row with `scorer_id`, `scorer_version`, and `scorerComparable: false` so post-12/31 metrics never silently mix with historical Perspective series.
+2. **Use 3-state confidence gating** (`allow` / `review` / `block`) with fail-closed `review` (`INDETERMINATE`) on upstream `429`/`5xx` timeouts instead of defaulting missing scores to `0.0`.
+3. **Construct drop-in URLs safely** with `URL.searchParams.set()` rather than string concatenation so endpoints carrying `?token=...` (such as [Apify Pay-Per-Event runs](https://apify.com/andy_lyu/jev-perspective-video-safety-gate-mcp)) never break.
+
+See the [Pre-Dec 31 Shadow Calibration & Guardrails Gist](https://gist.github.com/ldc861117/a65b34ec456ad4ff4ce8192d75b76522) for the full TypeScript schema and checklist.
+
 ## Local Verification
 
 ```bash
