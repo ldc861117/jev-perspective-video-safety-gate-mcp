@@ -16,7 +16,15 @@ const SERVER_INFO = {
 const TOOLS = [
     {
         name: 'moderate_text_perspective_compat',
+        title: 'Moderate Text (Perspective API Compatible)',
         description: 'Moderate text content and return a Google Perspective API compatible attributeScores payload with deterministic pre-filtering and hybrid confidence gating.',
+        annotations: {
+            title: 'Moderate Text (Perspective API Compatible)',
+            readOnlyHint: true,
+            destructiveHint: false,
+            idempotentHint: true,
+            openWorldHint: true,
+        },
         inputSchema: {
             type: 'object',
             properties: {
@@ -50,7 +58,15 @@ const TOOLS = [
     },
     {
         name: 'gate_video_safety_batch',
+        title: 'Gate Video Safety Batch',
         description: 'Evaluate a batch of short video items (<= 300s each) with automatic duration breaker and Stage-2 escalation metadata.',
+        annotations: {
+            title: 'Gate Video Safety Batch',
+            readOnlyHint: true,
+            destructiveHint: false,
+            idempotentHint: true,
+            openWorldHint: true,
+        },
         inputSchema: {
             type: 'object',
             properties: {

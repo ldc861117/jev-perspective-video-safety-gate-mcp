@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ldc861117/jev-perspective-video-safety-gate-mcp",
+  "title": "JEV Perspective & Video Safety Gate MCP",
+  "description": "Perspective API migration & multimodal short-video/text safety gate MCP server.",
+  "version": "1.0.0",
+  "websiteUrl": "https://amazon-vat.metamirror.club/amazon-sbv-ugc-checker.html",
+  "repository": {
+    "url": "https://github.com/ldc861117/jev-perspective-video-safety-gate-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/ldc861117/jev-perspective-video-safety-gate-mcp/main/assets/logo-400x400.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "400x400"
+      ]
+    }
+  ]
+}

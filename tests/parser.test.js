@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -212,7 +213,7 @@ test('normalizeModerationItems filters by mode accurately', () => {
     assert.equal(onlyVideos[0].id, 'v1');
 });
 
-test('PPE events, actor.json, input_schema.json, glama.json, and n8n template are valid and aligned', () => {
+test('PPE events, actor.json, input_schema.json, glama.json, server.json, and n8n template are valid and aligned', () => {
     const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ACTOR_ROOT, rel), 'utf8'));
 
     const actor = readJson('.actor/actor.json');
@@ -228,8 +229,18 @@ test('PPE events, actor.json, input_schema.json, glama.json, and n8n template ar
     assert.deepEqual(Object.keys(ppe).sort(), ['multimodal-video-gate', 'perspective-text-gate']);
 
     const glama = readJson('glama.json');
-    const toolNames = glama.tools.map((t) => t.name).sort();
-    assert.deepEqual(toolNames, ['gate_video_safety_batch', 'moderate_text_perspective_compat']);
+    assert.equal(glama.$schema, 'https://glama.ai/mcp/schemas/server.json');
+    assert.ok(Array.isArray(glama.maintainers) && glama.maintainers.includes('ldc861117'));
+
+    const pkg = readJson('package.json');
+    const serverJson = readJson('server.json');
+    assert.equal(serverJson.$schema, 'https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json');
+    assert.equal(serverJson.name, 'io.github.ldc861117/jev-perspective-video-safety-gate-mcp');
+    assert.equal(serverJson.version, pkg.version);
+    assert.ok(typeof serverJson.description === 'string' && serverJson.description.length > 0 && serverJson.description.length <= 100);
+    assert.equal(serverJson.repository?.url, 'https://github.com/ldc861117/jev-perspective-video-safety-gate-mcp');
+    assert.equal(serverJson.repository?.source, 'github');
+    assert.equal(serverJson.packages, undefined);
 
     const n8n = readJson('integrations/n8n_perspective_shutdown_migration_template.json');
     assert.ok(Array.isArray(n8n.nodes) && n8n.nodes.length >= 4);
@@ -257,6 +268,35 @@ test('PPE events, actor.json, input_schema.json, glama.json, and n8n template ar
     assert.match(smitheryYaml, /src\/mcp_stdio\.js/);
     const licenseTxt = fs.readFileSync(path.join(ACTOR_ROOT, 'LICENSE'), 'utf8');
     assert.match(licenseTxt, /MIT License/);
+});
+
+test('src/mcp_stdio.js tools/list exposes tool-level titles and annotations', () => {
+    const res = spawnSync(
+        process.execPath,
+        [path.join(ACTOR_ROOT, 'src/mcp_stdio.js')],
+        {
+            input: `${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' })}\n`,
+            encoding: 'utf8',
+            timeout: 5000,
+        },
+    );
+    assert.equal(res.status, 0, res.stderr || 'mcp_stdio.js failed to exit cleanly');
+    const payload = JSON.parse(res.stdout.trim());
+    const tools = payload?.result?.tools;
+    assert.ok(Array.isArray(tools));
+    assert.deepEqual(
+        tools.map((t) => t.name).sort(),
+        ['gate_video_safety_batch', 'moderate_text_perspective_compat'],
+    );
+    for (const tool of tools) {
+        assert.ok(typeof tool.title === 'string' && tool.title.length > 0);
+        assert.ok(tool.annotations && typeof tool.annotations === 'object');
+        assert.equal(tool.annotations.title, tool.title);
+        assert.equal(tool.annotations.readOnlyHint, true);
+        assert.equal(tool.annotations.destructiveHint, false);
+        assert.equal(tool.annotations.idempotentHint, true);
+        assert.equal(tool.annotations.openWorldHint, true);
+    }
 });
 
 test('resolveLlmBackendConfig supports openai_compat proxy and native Gemini fallback', () => {
