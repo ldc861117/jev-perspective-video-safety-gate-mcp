@@ -47,6 +47,6 @@ No local clone required. Point your MCP client to:
 }
 ```
 
-- Apify Store: https://apify.com/andy_lyu/jev-perspective-video-safety-gate-mcp
-- Documentation & Web Tool: https://amazon-vat.metamirror.club/amazon-sbv-ugc-checker.html
+- Apify Store: https://apify.com/andy_lyu/jev-perspective-video-safety-gate-mcp?utm_source=github&utm_medium=llms_install&utm_campaign=p04
+- Documentation & GitHub Repository: https://github.com/ldc861117/jev-perspective-video-safety-gate-mcp#readme
 - Glama Listing & Online Inspector: https://glama.ai/mcp/servers/ldc861117/jev-perspective-video-safety-gate-mcp

@@ -4,7 +4,7 @@
   "title": "JEV Perspective & Video Safety Gate MCP",
   "description": "Perspective API migration & multimodal short-video/text safety gate MCP server.",
   "version": "1.0.0",
-  "websiteUrl": "https://amazon-vat.metamirror.club/amazon-sbv-ugc-checker.html",
+  "websiteUrl": "https://apify.com/andy_lyu/jev-perspective-video-safety-gate-mcp",
   "repository": {
     "url": "https://github.com/ldc861117/jev-perspective-video-safety-gate-mcp",
     "source": "github"
