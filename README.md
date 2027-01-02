@@ -2,6 +2,17 @@
 
 Drop-in Apify Actor and stdio MCP server designed for teams migrating off **Google Perspective API** ahead of its permanent shutdown on **December 31, 2026**, while adding short-video safety pre-screening in the same pipeline.
 
+> **Quick Start — Choose Your Execution Path**
+> - **Hosted Cloud API & n8n/Webhook Endpoint (Apify PPE — Zero Setup)**: [**Run on Apify Store →**](https://apify.com/andy_lyu/jev-perspective-video-safety-gate-mcp?utm_source=github&utm_medium=readme&utm_campaign=p04) · `$0.002`/text item, `$0.015`/video (`<=300s`), charged only on `action_succeed === true` (free trial capped at `5` items/run).
+> - **Free Local Stdio MCP (MIT)**: `node src/mcp_stdio.js` for single-machine IDE testing (Claude Desktop, Cursor, Cline) — bring your own Node 20+ runtime and optional LLM key.
+
+| Dimension | Free Local Stdio (`MIT`) | Hosted Apify Cloud PPE (`apify.com`) |
+| --- | --- | --- |
+| **Setup & Runtime** | Local Node 20+ process (`node src/mcp_stdio.js`) | Zero-install 24/7 cloud HTTPS endpoint & dataset export |
+| **Best For** | Local IDE / CLI prototyping | Production n8n/Make webhooks, cloud agents & batch runs |
+| **Volume & Billing** | Unlimited local runs (BYO LLM quota) | `5` free items/run trial; pay-per-success (`$0.002`/text, `$0.015`/video) |
+| **n8n Integration** | Local stdio only (no public webhook) | Direct Apify Actor node (`integrations/n8n_perspective_shutdown_migration_template.json`) |
+
 ## Why Migrate Here
 
 - **Perspective API drop-in output**: Returns standard `attributeScores.<ATTR>.summaryScore` (`PROBABILITY`) and `spanScores` payloads so existing comment-moderation workflows require minimal mapping changes.
