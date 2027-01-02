@@ -24,6 +24,17 @@ Drop-in Apify Actor and stdio MCP server designed for teams migrating off **Goog
   4. Non-paying trial runs cap upstream LLM calls at `FREE_TIER_MAX_LLM_CALLS = 2` to protect proxy quotas.
 - **Honest offline fallback**: If no LLM key is set or `dryRun: true`, the Actor runs purely locally (`mode: "deterministic_local"`, `llmVerified: false`).
 
+## Decision Fallback, Partial-Video & Data Egress Behavior
+
+| Scenario | Resulting `mode` | How Final `verdict` Is Reached | Data Leaving Host |
+| --- | --- | --- | --- |
+| **No LLM key / `dryRun: true` / free-tier LLM cap (`2` calls)** | `deterministic_local` (or `deterministic_fast_block`) | Evaluates `runDeterministicPreFilter` (`src/parser.js`) only (`llmVerified: false`). Hard-block rules or scores `>= 0.90` return `BLOCK`; low-confidence rules (`< 0.85`) return `REVIEW` (`triggerStage2: true`); **no rule match returns `ALLOW`** (rule-only fallback, not fail-closed). | **None** (runs locally in-process). |
+| **Upstream provider unavailable / HTTP error / 15s timeout** | `deterministic_local` (with `upstreamWarning`) | `moderateItem` (`src/api.js`) catches the error, leaves `decision1Scores = null` and `llmVerified: false`, and computes `ALLOW` / `REVIEW` / `BLOCK` from deterministic rules alone. | Stage-1 request payload attempted to configured endpoint; no Stage-2 call is made. |
+| **Video `> 300s` (or invalid `durationSeconds`)** | `duration_breaker` | `checkVideoDurationBreaker` rejects immediately with `verdict: "REJECTED_DURATION_EXCEEDED"`, `action_succeed: false`, `requiresChunking: true` (if `> 300s`). Omitted/`null` `durationSeconds` is allowed. | **None** (rejected before LLM stage). |
+| **Partial video / text `> 16,000` tokens** | `hybrid_*` or `deterministic_local` | `buildDecision1ModerationPayload` truncates combined `text`/`title`/`transcript`/`caption` to `<= 16,000` tokens (`tokenGuard.contentTruncated: true`). `evaluateHybridDecision` scores the analyzed slice (`ALLOW`/`REVIEW`/`BLOCK`) and does not block solely for truncation. | Truncated `<= 16,000`-token text + `videoUrl` metadata string (if LLM enabled). |
+| **`openai_compat` (`LLM_BASE_URL` + `LLM_API_KEY`)** | `hybrid_openai_compat` | Combines deterministic pre-filter + Stage-1 `/chat/completions` scores; sets `triggerStage2: true` if any confidence `< 0.85`. | Stage-1: `itemType`, `itemId`, taxonomy, `videoUrl`, `durationSeconds`, truncated text. Stage-2 (if `includeStage2` & `triggerStage2`): `verdict`, `reasonCodes`, first 1,200 chars of text/transcript/caption. |
+| **`gemini_native` (`GEMINI_API_KEY` only)** | `hybrid_gemini_decision1` | Same Stage-1/Stage-2 decision merge as `openai_compat` against `generativelanguage.googleapis.com`. | Same JSON/text payloads as `openai_compat` (`src/api.js` sends text/metadata fields, not binary video/audio bytes). |
+
 ## Transparent Pay-Per-Event Pricing
 
 | Event Name | Unit Price | What You Pay For |
